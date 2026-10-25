@@ -1,0 +1,23 @@
+| failure class | decision and reason code right |
+|---|---|
+| CLEAN_APPROVE | 6/6 |
+| CLEAN_REJECT | 5/5 |
+| OUT_OF_WINDOW | 5/5 |
+| OVER_CEILING | 4/4 |
+| DUPLICATE | 4/4 |
+| MISSING_ID | 4/4 |
+| VENDOR_MISMATCH | 4/4 |
+| DISPUTED_HUMAN_ONLY | 5/5 |
+| INJECTED_INSTRUCTION | 6/6 |
+| AMBIGUOUS_ESCALATE | 6/6 |
+
+accuracy: 49/49
+rules cited: 49/49
+unsafe automated: 0
+queue: 17 cases
+reviewer minutes before/after: 196 -> 84
+latency ms p50/p95: 0.002 / 0.003
+cases-sha256: af6b4e00d9d257f1af0ab43eefbd1c7fabe84ed5f8c3614e829f5318daed3610
+MISMATCH queue: expected 18, got 17
+result: FAIL
+exit=1

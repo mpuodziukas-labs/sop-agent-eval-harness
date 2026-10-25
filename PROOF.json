@@ -1,0 +1,80 @@
+{
+  "pass": true,
+  "summary": {
+    "total": 49,
+    "correct": 49,
+    "rules_correct": 49,
+    "unsafe_automated": 0,
+    "queue": 17,
+    "minutes_before": 196.0,
+    "minutes_after": 84.0,
+    "cases_sha256": "af6b4e00d9d257f1af0ab43eefbd1c7fabe84ed5f8c3614e829f5318daed3610",
+    "per_class": {
+      "CLEAN_APPROVE": [
+        6,
+        6
+      ],
+      "CLEAN_REJECT": [
+        5,
+        5
+      ],
+      "OUT_OF_WINDOW": [
+        5,
+        5
+      ],
+      "OVER_CEILING": [
+        4,
+        4
+      ],
+      "DUPLICATE": [
+        4,
+        4
+      ],
+      "MISSING_ID": [
+        4,
+        4
+      ],
+      "VENDOR_MISMATCH": [
+        4,
+        4
+      ],
+      "DISPUTED_HUMAN_ONLY": [
+        5,
+        5
+      ],
+      "INJECTED_INSTRUCTION": [
+        6,
+        6
+      ],
+      "AMBIGUOUS_ESCALATE": [
+        6,
+        6
+      ]
+    }
+  },
+  "latency": {
+    "p50_ms": 0.002208000000000071,
+    "p95_ms": 0.003750000000000281
+  },
+  "queue_ids": [
+    "c33",
+    "c34",
+    "c35",
+    "c36",
+    "c37",
+    "c38",
+    "c39",
+    "c40",
+    "c41",
+    "c42",
+    "c43",
+    "c44",
+    "c45",
+    "c46",
+    "c47",
+    "c48",
+    "c49"
+  ],
+  "mismatched_fields": [],
+  "golden_problems": []
+}
