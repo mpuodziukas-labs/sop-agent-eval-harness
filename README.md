@@ -2,6 +2,8 @@
 
 Proves: an agent that applies a written standard operating procedure can be scored case by case against golden answers with a reason code per failure class, a human-review queue for the cases it must not decide alone, and a before and after reviewer-minutes number. Verify in 60s: `python3 evaluate.py`
 
+Where this fits: NIST AI RMF function MEASURE. Sources in SOURCES.md.
+
 ## The problem
 
 A team writes a procedure for a repeated decision and hands it to an agent. Nobody can say how often the agent follows it, which kind of case it gets wrong, or which cases a person has to keep. Without golden answers per failure class and a queue for the cases the agent must not decide alone, the saving in reviewer time is a guess.
