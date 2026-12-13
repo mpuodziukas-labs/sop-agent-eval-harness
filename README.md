@@ -174,3 +174,5 @@ The workflow in .github/workflows/ci.yml runs `python evaluate.py`, `python test
 MIT, see LICENSE.
 
 Agent verification contract: [AGENTS.md](AGENTS.md)
+
+Requirements: Python 3, pytest
