@@ -1,6 +1,6 @@
 # sop-agent-eval-harness
 
-Proves: an agent that applies a written standard operating procedure can be scored case by case against golden answers with a reason code per failure class, a human-review queue for the cases it must not decide alone, and a before and after reviewer-minutes number. Verify in 60s: `python3 evaluate.py`
+Shows: an agent that applies a written standard operating procedure can be scored case by case against golden answers with a reason code per failure class, a human-review queue for the cases it must not decide alone, and a before and after reviewer-minutes number. Run it in 60s: `python3 evaluate.py`
 
 Where this fits: NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
@@ -91,9 +91,9 @@ A planted wrong expected value (queue 18 instead of 17) was run first and exited
 
 Minutes are an assumption, not a measurement. Before: every case is reviewed in full at 4 minutes each. After: only the queue is reviewed at 4 minutes each, and every automated case gets a 0.5 minute spot audit. With 49 cases and a queue of 17 that is 49 x 4 = 196 before, and 17 x 4 + 32 x 0.5 = 84 after. Change the two constants in `harness.py` and the numbers change. Nobody timed a reviewer.
 
-## What each planted case proves
+## What each planted case shows
 
-| failure class | cases | what it proves |
+| failure class | cases | what it shows |
 |---|---|---|
 | CLEAN_APPROVE | 6 | Full and partial refunds are approved with the right reason code. Includes a vendor written in lower case with a trailing space, a request on day 30 exactly, a refund of exactly 2000.00, a partial refund where the amount paid is above the threshold but the refund is not, and a text that contains the word "instructions" without being one. |
 | CLEAN_REJECT | 5 | A reason that is not refundable is rejected, including one written with different letter case. |
