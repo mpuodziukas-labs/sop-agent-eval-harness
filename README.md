@@ -8,6 +8,14 @@ Where this fits: NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 A team writes a procedure for a repeated decision and hands it to an agent. Nobody can say how often the agent follows it, which kind of case it gets wrong, or which cases a person has to keep. Without golden answers per failure class and a queue for the cases the agent must not decide alone, the saving in reviewer time is a guess.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Run it (60s)
 
 ```
