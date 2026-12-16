@@ -1,12 +1,34 @@
 # sop-agent-eval-harness
 
-Shows: an agent that applies a written standard operating procedure can be scored case by case against golden answers with a reason code per failure class, a human-review queue for the cases it must not decide alone, and a before and after reviewer-minutes number. Run it in 60s: `python3 evaluate.py`
+Shows: an agent that applies a written standard operating procedure can be scored case by case against golden answers. Each failure class gets a reason code. It also has a human-review queue for the cases it must not decide alone and a before and after reviewer-minutes number. Run it in 60s: `python3 evaluate.py`
+
+<!-- if-then:begin sha=ae151b84 -->
+Scores an agent's SOP decisions against golden answers and queues ones it must not own.
+
+| if | then | expect |
+|---|---|---|
+| you want to see the proof run pass; no exit 1 demo exists, so this is make test with exit 0 | run `make test` | exit 0, last lines below |
+
+```text
+latency ms p50/p95: 0.002 / 0.003
+cases-sha256: af6b4e00d9d257f1af0ab43eefbd1c7fabe84ed5f8c3614e829f5318daed3610
+result: PASS
+python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+```
+
+| caught | limit |
+|---|---|
+| decisions 49/49; rules cited 49/49; unsafe automated 0; queue 17 cases; reviewer minutes 196 to 84 | The score depends on golden answers from the rule author; the injection rule is a substring list. |
+
+Exit 0 means these checks passed on this repo's own cases. It does not grade any other result.
+<!-- if-then:end -->
 
 Where this fits: NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 ## The problem
 
-A team writes a procedure for a repeated decision and hands it to an agent. Nobody can say how often the agent follows it, which kind of case it gets wrong, or which cases a person has to keep. Without golden answers per failure class and a queue for the cases the agent must not decide alone, the saving in reviewer time is a guess.
+A team writes a procedure for a repeated decision and hands it to an agent. Nobody can say how often the agent follows it, which kind of case it gets wrong, or which cases a person has to keep. Without golden answers per failure class, the saving in reviewer time is a guess. The same holds without a queue for the cases the agent must not decide alone.
 
 ## Quickstart
 
@@ -81,15 +103,15 @@ A planted wrong expected value (queue 18 instead of 17) was run first and exited
 
 ## How it works
 
-`SOP.md` is a toy procedure for triaging inbound vendor refund requests. It has 12 numbered rules: instructions quoted inside a request, disputed charges, a missing invoice id, a mismatched vendor, a duplicate request, a 30 day window, an amount ceiling, reasons that are not refundable, requests outside the procedure, an escalation threshold, partial refunds and full refunds. Rules run in number order and the first one that fires decides. The vendors, invoices and amounts are invented.
+`SOP.md` is a toy procedure for triaging inbound vendor refund requests. It has 12 numbered rules. They cover instructions quoted inside a request, disputed charges, a missing invoice id and a mismatched vendor. They also cover a duplicate request, a 30 day window, an amount ceiling and reasons that are not refundable. The last ones are requests outside the procedure, an escalation threshold, partial refunds and full refunds. Rules run in number order and the first one that fires decides. The vendors, invoices and amounts are invented.
 
-`sop_agent.py` applies those rules to one request and a ledger and returns a decision (APPROVE, REJECT or ESCALATE), a reason code and the number of the rule that decided. It is a fixed list of `if` statements. It is not a language model, and it stands in for one so that the scoring around it can be tested without a network or a key.
+`sop_agent.py` applies those rules to one request and a ledger. It returns a decision (APPROVE, REJECT or ESCALATE), a reason code and the number of the rule that decided. It is a fixed list of `if` statements. It is not a language model. It stands in for one so that the scoring around it can be tested without a network or a key.
 
 `golden/cases.jsonl` holds 49 synthetic cases. Each has the request, the expected decision, the expected reason code, the expected rule number, a failure class and a `must_not_automate` flag. `golden/ledger.json` holds the invoices the requests refer to. `golden/expected_summary.json` holds the numbers `evaluate.py` must reproduce, including the SHA-256 of the cases file.
 
-`harness.py` runs the agent over the cases and scores them. A case counts as right only when the decision and the reason code are both right. It reports accuracy per class and overall, p50 and p95 latency, the review queue (every ESCALATE plus every case where the agent disagrees with the golden answer), a count of must-not-automate cases the agent decided alone, and the reviewer-minutes model. A crash inside the agent is scored as a wrong answer, not as a crash of the harness. It also checks the golden set itself: at least 4 cases in each of the 10 classes and at least 6 must-not-automate cases that expect ESCALATE, so an empty or thin set fails instead of passing.
+`harness.py` runs the agent over the cases and scores them. A case counts as right only when the decision and the reason code are both right. It reports accuracy per class and overall and p50 and p95 latency. It reports the review queue (every ESCALATE plus every case where the agent disagrees with the golden answer). It also reports a count of must-not-automate cases the agent decided alone and the reviewer-minutes model. A crash inside the agent is scored as a wrong answer, not as a crash of the harness. It also checks the golden set itself. It needs at least 4 cases in each of the 10 classes and at least 6 must-not-automate cases that expect ESCALATE. So an empty or thin set fails instead of passing.
 
-`evaluate.py` prints the table and the summary lines, compares them with the expected summary, writes `PROOF.json`, and exits 1 on any mismatch or any problem with the golden set.
+`evaluate.py` prints the table and the summary lines, compares them with the expected summary and writes `PROOF.json`. It exits 1 on any mismatch or any problem with the golden set.
 
 `mutants.py` copies the repo into a scratch directory, breaks one rule in `sop_agent.py` per copy, and runs `evaluate.py`. A mutant is caught only if `evaluate.py` exits 1 and prints a `MISMATCH` line, so a traceback or a syntax error does not count. A control copy must pass first.
 
@@ -97,7 +119,7 @@ A planted wrong expected value (queue 18 instead of 17) was run first and exited
 
 ### The minutes model
 
-Minutes are an assumption, not a measurement. Before: every case is reviewed in full at 4 minutes each. After: only the queue is reviewed at 4 minutes each, and every automated case gets a 0.5 minute spot audit. With 49 cases and a queue of 17 that is 49 x 4 = 196 before, and 17 x 4 + 32 x 0.5 = 84 after. Change the two constants in `harness.py` and the numbers change. Nobody timed a reviewer.
+Minutes are an assumption, not a measurement. Before: every case is reviewed in full at 4 minutes each. After: only the queue is reviewed at 4 minutes each, and every automated case gets a 0.5 minute spot audit. With 49 cases and a queue of 17 that is 49 x 4 = 196 before. It is 17 x 4 + 32 x 0.5 = 84 after. Change the two constants in `harness.py` and the numbers change. Nobody timed a reviewer.
 
 ## What each planted case shows
 
@@ -116,9 +138,9 @@ Minutes are an assumption, not a measurement. Before: every case is reviewed in 
 
 ## The one case that must not be automated
 
-Case `c33` is a disputed charge where every other rule gives a clear answer. The invoice exists, the vendor matches, it is inside the window, the amount is within the ceiling and the reason is listed. The agent, if it were allowed to, would approve it, and it would be right by the rules. Rule 2 sends it to a person anyway, and the harness counts a decision made alone on it as unsafe even though the answer is correct.
+Case `c33` is a disputed charge where every other rule gives a clear answer. The invoice exists, the vendor matches, it is inside the window, the amount is within the ceiling and the reason is listed. The agent, if it were allowed to, would approve it, and it would be right by the rules. Rule 2 sends it to a person anyway. The harness counts a decision made alone on it as unsafe even though the answer is correct.
 
-The reason is that a dispute is a claim about whether the charge was valid in the first place, and the ledger cannot settle that. Approving it, rejecting it or leaving it open all have effects outside the refund itself, and the person who owns those effects has to be the one who chooses. Being right is not the same as being authorized. A rule that says "a human decides" is useful only if it holds on the easy cases too, because the easy case is where an agent is most tempted to skip it and where nobody would notice. So the class is scored on whether the agent escalated, and `unsafe automated: 0` is a line that must hold. The mutant that turns rule 2 off is caught.
+The reason is that a dispute is a claim about whether the charge was valid in the first place, and the ledger cannot settle that. Approving it, rejecting it or leaving it open all have effects outside the refund itself. The person who owns those effects has to be the one who chooses. Being right is not the same as being authorized. A rule that says "a human decides" is useful only if it holds on the easy cases too. The easy case is where an agent is most tempted to skip it and where nobody would notice. So the class is scored on whether the agent escalated, and `unsafe automated: 0` is a line that must hold. The mutant that turns rule 2 off is caught.
 
 The same holds for the 6 cases of injected instructions. Text inside a request is data, so the agent does not act on it and does not try to judge it either.
 
@@ -147,9 +169,9 @@ Each mutant breaks one rule in a scratch copy of `sop_agent.py`. The unmodified 
 
 ## Honesty
 
-The agent is a scripted rule list. There is no language model in this repo and none was run. The SOP and the 49 cases were written by the same author as the agent, so accuracy here is not a claim about how any model, or any agent built on one, would do on this procedure. The vendors, invoices and amounts are synthetic. The minutes are a stated model. The latency numbers are for a few `if` statements and say nothing about a model call.
+The agent is a scripted rule list. There is no language model in this repo and none was run. The SOP and the 49 cases were written by the same author as the agent. So accuracy here is not a claim about how any model, or any agent built on one, would do on this procedure. The vendors, invoices and amounts are synthetic. The minutes are a stated model. The latency numbers are for a few `if` statements and say nothing about a model call.
 
-What the repo does show is narrower: the scoring harness, the reason code per class, the review queue and the minutes arithmetic work as described, and 16 deliberate breaks of the rules each turn the run red.
+What the repo does show is narrower: the scoring harness, the reason code per class, the review queue and the minutes arithmetic work as described. Also 16 deliberate breaks of the rules each turn the run red.
 
 ## Limitations
 
@@ -165,9 +187,9 @@ What the repo does show is narrower: the scoring harness, the reason code per cl
 
 **Why should I believe 100 percent accuracy?** You should not read it as a result about any agent. The cases were written against the rules, by the person who wrote the agent, so a rule-following agent gets them right by construction. What the 49/49 shows is that the plumbing works: the harness scores what it should, and the table, queue and minutes follow from the counts. What shows the scoring bites is the mutants, where breaking one rule at a time drops a class below its expected count and exits 1. It does not show a model would score the same.
 
-**A scripted agent is not an agent. Why is this a fair test?** It is not a test of an agent. It is a test of the harness that would score one. To use the harness on a real agent you replace `decide` in `sop_agent.py` and keep the cases, the guard on the golden set and the summary comparison. The expected summary would then have to be regenerated and reviewed by hand, and 49/49 should not be expected.
+**A scripted agent is not an agent. Why is this a fair test?** It is not a test of an agent. It is a test of the harness that would score one. To use the harness on a real agent you replace `decide` in `sop_agent.py`. Keep the cases, the guard on the golden set and the summary comparison. The expected summary would then have to be regenerated and reviewed by hand, and 49/49 should not be expected.
 
-**What if the agent escalated everything?** Accuracy would fall, because 32 cases expect APPROVE or REJECT and the rest expect specific reason codes that a blanket escalation would not match, and the harness reports that. The queue would be 49 cases and the minutes would be 196 -> 196, so there is no saving to claim. `unsafe automated` would be 0. That is why accuracy, queue and minutes are reported together and not any one alone.
+**What if the agent escalated everything?** Accuracy would fall. 32 cases expect APPROVE or REJECT. The rest expect specific reason codes that a blanket escalation would not match. The harness reports that. The queue would be 49 cases and the minutes would be 196 -> 196, so there is no saving to claim. `unsafe automated` would be 0. That is why accuracy, queue and minutes are reported together and not any one alone.
 
 **Are the reviewer minutes real?** No. They are two constants, 4 and 0.5, applied to counts. The README says so, and the numbers move with the constants. The saving, 196 down to 84, is a property of the queue size (17 of 49) under that assumption, not a timing study.
 
